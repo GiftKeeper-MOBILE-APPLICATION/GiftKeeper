@@ -245,19 +245,14 @@ final class DiscoveryPages {
         add(content, text(context, "适合：" + post.occasion, 14, false), 6);
         add(content, text(context, post.details, 16, false), 14);
 
-        // 画像匹配
-        List<String> liked = matchNames(post, 99);
+        // 画像匹配（详情页单独实例，需自行订阅联系人，否则列表为空）
         LinearLayout matchCard = column(context);
         surface(matchCard, 16);
-        add(matchCard, text(context, "谁可能会喜欢", 16, true), 0);
-        if (liked.isEmpty()) {
-            add(matchCard, text(context, "通讯录里还没有和这件礼物对上的画像。去联系人页补一笔兴趣或备注，这里就会出现人选。", 14, false), 6);
-        } else {
-            for (String name : liked) {
-                add(matchCard, text(context, "👤 " + name, 15, false), 6);
-            }
-        }
         add(content, matchCard, 18);
+        repository.contacts().observe(page.getViewLifecycleOwner(), rows -> {
+            contacts = rows == null ? new ArrayList<>() : rows;
+            renderMatchCard(matchCard, post);
+        });
 
         // 标签
         add(content, text(context, "标签", 16, true), 16);
@@ -279,6 +274,19 @@ final class DiscoveryPages {
             wish.setText(isWished(post, rows) ? "移出我的心愿单" : "加入我的心愿单");
             wish.setEnabled(true);
         });
+    }
+
+    private void renderMatchCard(LinearLayout matchCard, Post post) {
+        matchCard.removeAllViews();
+        add(matchCard, text(context, "谁可能会喜欢", 16, true), 0);
+        List<String> liked = matchNames(post, 99);
+        if (liked.isEmpty()) {
+            add(matchCard, text(context, "通讯录里还没有和这件礼物对上的画像。去联系人页补一笔兴趣或备注，这里就会出现人选。", 14, false), 6);
+        } else {
+            for (String name : liked) {
+                add(matchCard, text(context, "👤 " + name, 15, false), 6);
+            }
+        }
     }
 
     private void share(Post post) {
