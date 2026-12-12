@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">GiftKeeper</string>
+    <style name="Theme.GiftKeeper" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowBackground">#F6E4C8</item>
+        <item name="android:colorAccent">#A34B12</item>
+        <item name="android:alertDialogTheme">@style/Theme.GiftKeeper.Alert</item>
+        <item name="android:textColorPrimary">#38291E</item>
+        <item name="android:textColorSecondary">#685242</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#F6E4C8</item>
+        <item name="android:navigationBarColor">#FFF8EE</item>
+    </style>
+    <style name="Theme.GiftKeeper.Alert" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:colorBackground">#FFF8EE</item>
+        <item name="android:colorAccent">#A34B12</item>
+        <item name="android:textColorPrimary">#38291E</item>
+        <item name="android:textColorSecondary">#685242</item>
+    </style>
+</resources>
