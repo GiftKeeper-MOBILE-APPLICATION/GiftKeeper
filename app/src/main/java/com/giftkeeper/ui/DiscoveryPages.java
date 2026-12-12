@@ -197,10 +197,12 @@ final class DiscoveryPages {
         List<String> out = new ArrayList<>();
         for (ContactDetails row : contacts) {
             Contact c = row.contact;
-            String hay = (c.relationship + " " + c.note + " " + c.interests + " "
-                    + c.zodiac + " " + c.mbti).toLowerCase();
+            StringBuilder hay = new StringBuilder(c.relationship + " " + c.note + " " + c.interests + " "
+                    + c.zodiac + " " + c.mbti);
+            for (String trait : DiscoveryCatalog.mbtiTraits(c.mbti)) hay.append(' ').append(trait);
+            String hayText = hay.toString().toLowerCase();
             for (String kw : post.audience) {
-                if (hay.contains(kw.toLowerCase())) {
+                if (hayText.contains(kw.toLowerCase())) {
                     out.add(c.name);
                     break;
                 }

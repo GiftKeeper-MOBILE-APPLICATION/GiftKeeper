@@ -2,8 +2,10 @@ package com.giftkeeper.domain;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * 发现页静态内容库。礼物与手作教程混排，离线展示，不联网。
@@ -25,7 +27,7 @@ public final class DiscoveryCatalog {
                     "材料 ¥10-25", "毕业、道谢、读书",
                     "🌿",
                     new String[]{"书签", "金属", "压花", "手工", "读书"},
-                    new String[]{"同学", "老师", "朋友", "读书", "书", "文艺", "安静"}),
+                    new String[]{"同学", "老师", "朋友", "读书", "书", "文艺", "安静", "独处"}),
             new Post("lamp", 3, false,
                     "暖光触控小夜灯",
                     "三档暖光、拍拍就亮，放床头或书桌都合适。送给怕黑、作息晚的人，比大台灯更温柔。",
@@ -60,14 +62,14 @@ public final class DiscoveryCatalog {
                     "¥29-69", "生日、新居、过冬",
                     "🕯️",
                     new String[]{"香薰", "蜡烛", "氛围", "卧室", "礼物"},
-                    new String[]{"朋友", "室友", "恋人", "独居", "文艺", "氛围", "放松"}),
+                    new String[]{"朋友", "室友", "恋人", "独居", "文艺", "氛围", "放松", "温柔", "细腻"}),
             new Post("journal", 8, false,
                     "随身手账本",
                     "方格内页、能平摊的那种。送给习惯记录、喜欢规划的人，比精装笔记本轻便，带去上课上班都行。",
                     "¥20-55", "开学、生日、日常",
                     "📓",
                     new String[]{"手账", "笔记本", "规划", "记录", "文具"},
-                    new String[]{"同学", "同事", "朋友", "学生", "文具", "计划", "记录", "手账"}),
+                    new String[]{"同学", "同事", "朋友", "学生", "文具", "计划", "记录", "手账", "理性", "规划"}),
             new Post("coaster", 9, true,
                     "毛线钩织杯垫",
                     "短针绕圈钩一片圆杯垫，配色随心情。新手练手正好，成品垫杯子垫花瓶都可爱，一下午能做三片。",
@@ -81,7 +83,7 @@ public final class DiscoveryCatalog {
                     "材料 ¥15-35", "纪念日、毕业、送别",
                     "🖼️",
                     new String[]{"干花", "相框", "拼贴", "手工", "纪念"},
-                    new String[]{"朋友", "恋人", "同学", "闺蜜", "纪念", "毕业", "文艺", "回忆"}),
+                    new String[]{"朋友", "恋人", "同学", "闺蜜", "纪念", "毕业", "文艺", "回忆", "艺术", "细腻"}),
             new Post("plant", 11, false,
                     "迷你多肉盆栽",
                     "带一颗多肉的小花盆，土面铺一层彩色石子。好养、不用天天浇水，放书桌窗台给房间添点活气。",
@@ -95,7 +97,7 @@ public final class DiscoveryCatalog {
                     "¥79-159", "生日、开学、感谢",
                     "🎧",
                     new String[]{"耳机", "音乐", "网课", "安静", "数码"},
-                    new String[]{"同学", "朋友", "室友", "学生", "音乐", "网课", "追剧", "游戏", "数码"}),
+                    new String[]{"同学", "朋友", "室友", "学生", "音乐", "网课", "追剧", "游戏", "数码", "安静", "独处"}),
             new Post("tote", 13, false,
                     "印花帆布托特包",
                     "厚帆布、能装课本和水杯，印花选简单线条款。通勤上课都能背，比纸袋耐用，比皮包轻松。",
@@ -109,14 +111,14 @@ public final class DiscoveryCatalog {
                     "¥39-99", "纪念日、雨天、宅家",
                     "🧩",
                     new String[]{"拼图", "插画", "治愈", "宅家", "陪伴"},
-                    new String[]{"恋人", "朋友", "闺蜜", "宅家", "陪伴", "拼图", "周末", "慢生活"}),
+                    new String[]{"恋人", "朋友", "闺蜜", "宅家", "陪伴", "拼图", "周末", "慢生活", "安静", "独处"}),
             new Post("perfume", 15, false,
                     "香水小样套装",
                     "五支2ml小样，柑橘、木质、花香各来一支。先试香再买大瓶不踩雷，适合想换味道又拿不准的人。",
                     "¥49-129", "生日、节日、换季",
                     "🧴",
                     new String[]{"香水", "小样", "试香", "精致", "礼物"},
-                    new String[]{"闺蜜", "恋人", "朋友", "女生", "精致", "香氛", "爱美", "约会"}),
+                    new String[]{"闺蜜", "恋人", "朋友", "女生", "精致", "香氛", "爱美", "约会", "细腻", "审美"}),
             new Post("keychain", 16, true,
                     "热缩片小挂件",
                     "在热缩片上画小图案，热风一吹缩小变硬，封层后挂钥匙或包上。图案画自己或对方的小头像都行。",
@@ -130,7 +132,7 @@ public final class DiscoveryCatalog {
                     "材料 ¥12-30", "生日、换季、宅家",
                     "🐑",
                     new String[]{"羊毛毡", "戳戳乐", "小动物", "解压", "手工"},
-                    new String[]{"闺蜜", "朋友", "喜欢动物", "解压", "可爱", "手作", "宅家", "治愈"}),
+                    new String[]{"闺蜜", "朋友", "喜欢动物", "解压", "可爱", "手作", "宅家", "治愈", "艺术", "创意", "动手"}),
             new Post("dipcandle", 18, true,
                     "手作双色滴蜡蜡烛",
                     "把蜡液一层一层滴进小玻璃杯，两层颜色交替。不求整齐，歪歪扭扭的纹路反而有温度。",
@@ -144,14 +146,14 @@ public final class DiscoveryCatalog {
                     "¥49-119", "生日、入冬、纪念日",
                     "🧣",
                     new String[]{"围巾", "针织", "保暖", "秋冬", "礼物"},
-                    new String[]{"恋人", "朋友", "闺蜜", "长辈", "怕冷", "秋冬", "保暖", "入冬"}),
+                    new String[]{"恋人", "朋友", "闺蜜", "长辈", "怕冷", "秋冬", "保暖", "入冬", "体贴", "传统"}),
             new Post("starlight", 20, false,
                     "星空投影小夜灯",
                     "把满天星和星云投到天花板上，旋转加缓暗模式。适合睡前发呆、怕黑或喜欢浪漫的人。",
                     "¥35-89", "生日、入冬、搬宿舍",
                     "🌌",
                     new String[]{"星空灯", "投影", "浪漫", "夜灯", "卧室"},
-                    new String[]{"恋人", "朋友", "妹妹", "怕黑", "浪漫", "失眠", "卧室", "少女", "睡前"})));
+                    new String[]{"恋人", "朋友", "妹妹", "怕黑", "浪漫", "失眠", "卧室", "少女", "睡前", "感性", "细腻"})));
 
     private DiscoveryCatalog() {}
 
@@ -163,6 +165,34 @@ public final class DiscoveryCatalog {
     public static String[] keywords(String text) {
         return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[\\s,，、；;]+"))
                 .filter(term -> !term.isEmpty()).distinct().toArray(String[]::new);
+    }
+
+    private static final Map<String, String[]> MBTI_TRAITS = new HashMap<>();
+    static {
+        MBTI_TRAITS.put("INTJ", new String[]{"理性", "规划", "独处", "安静", "独立"});
+        MBTI_TRAITS.put("INTP", new String[]{"理性", "思考", "独处", "好奇", "技术"});
+        MBTI_TRAITS.put("ENTJ", new String[]{"果断", "目标", "领导", "理性"});
+        MBTI_TRAITS.put("ENTP", new String[]{"创意", "好奇", "表达", "社交"});
+        MBTI_TRAITS.put("INFJ", new String[]{"细腻", "理想", "安静", "共情"});
+        MBTI_TRAITS.put("INFP", new String[]{"感性", "细腻", "理想", "文艺", "独处"});
+        MBTI_TRAITS.put("ENFJ", new String[]{"共情", "热情", "照顾人", "社交"});
+        MBTI_TRAITS.put("ENFP", new String[]{"活泼", "热情", "创意", "社交", "表达"});
+        MBTI_TRAITS.put("ISTJ", new String[]{"踏实", "细心", "传统", "有条理"});
+        MBTI_TRAITS.put("ISFJ", new String[]{"体贴", "细心", "顾家", "传统", "照顾人"});
+        MBTI_TRAITS.put("ESTJ", new String[]{"务实", "果断", "有条理", "理性"});
+        MBTI_TRAITS.put("ESFJ", new String[]{"热心", "体贴", "照顾人", "传统"});
+        MBTI_TRAITS.put("ISTP", new String[]{"动手", "冷静", "实用", "独立"});
+        MBTI_TRAITS.put("ISFP", new String[]{"审美", "细腻", "温柔", "艺术"});
+        MBTI_TRAITS.put("ESTP", new String[]{"行动派", "活力", "大胆"});
+        MBTI_TRAITS.put("ESFP", new String[]{"活泼", "表演", "热情", "热闹"});
+    }
+
+    /** MBTI 四字母码对应的性格特质词，大小写不敏感；未知类型返回空数组。 */
+    public static String[] mbtiTraits(String mbti) {
+        if (mbti == null) return new String[0];
+        String key = mbti.trim().toUpperCase(Locale.ROOT);
+        String[] traits = MBTI_TRAITS.get(key);
+        return traits == null ? new String[0] : traits;
     }
 
     public static final class Post {

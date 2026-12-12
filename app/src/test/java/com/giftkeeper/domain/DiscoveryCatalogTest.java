@@ -32,4 +32,18 @@ public class DiscoveryCatalogTest {
             assertTrue(post.audience.length > 0);
         }
     }
+
+    @Test public void mbtiTraitsMapKnownTypesAndIgnoresUnknown() {
+        String[] enfp = DiscoveryCatalog.mbtiTraits("enfp");
+        assertTrue(enfp.length > 0);
+        boolean hasLively = false;
+        for (String t : enfp) if (t.equals("活泼")) hasLively = true;
+        assertTrue(hasLively);
+        String[] upper = DiscoveryCatalog.mbtiTraits("INTJ");
+        boolean hasQuiet = false;
+        for (String t : upper) if (t.equals("安静")) hasQuiet = true;
+        assertTrue(hasQuiet);
+        assertEquals(0, DiscoveryCatalog.mbtiTraits("XXXX").length);
+        assertEquals(0, DiscoveryCatalog.mbtiTraits(null).length);
+    }
 }
