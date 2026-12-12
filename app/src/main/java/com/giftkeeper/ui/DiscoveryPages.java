@@ -2,7 +2,9 @@ package com.giftkeeper.ui;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -13,6 +15,7 @@ import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -32,10 +35,20 @@ import java.util.Map;
 import static com.giftkeeper.ui.Ui.*;
 
 final class DiscoveryPages {
-    private static final int[] COVER_HEIGHTS = {168, 124, 153, 150, 130, 178, 140, 160, 128, 156};
-    private static final int[] COVER_TINTS = {
-            0xFFF2DFC6, 0xFFFFD6A4, 0xFFF6E3D0, 0xFFEFE0D8,
-            0xFFF3E6C8, 0xFFEAD9C2, 0xFFF2DFC6, 0xFFFFD6A4, 0xFFF6E3D0, 0xFFEFE0D8};
+    private static final int[][] GRADIENTS = {
+            {0xFFF6E3D0, 0xFFF2DFC6}, {0xFFFFD6A4, 0xFFF6E3D0},
+            {0xFFF3E6C8, 0xFFEAD9C2}, {0xFFEFE0D8, 0xFFF2DFC6},
+            {0xFFF6E3D0, 0xFFFFD6A4}, {0xFFEAD9C2, 0xFFF3E6C8},
+            {0xFFF2DFC6, 0xFFEFE0D8}, {0xFFFFD6A4, 0xFFEAD9C2},
+            {0xFFF6E3D0, 0xFFF3E6C8}, {0xFFEFE0D8, 0xFFFFD6A4},
+            {0xFFEAD9C2, 0xFFF2DFC6}, {0xFFF3E6C8, 0xFFFFD6A4},
+            {0xFFF2DFC6, 0xFFEAD9C2}, {0xFFFFD6A4, 0xFFF6E3D0},
+            {0xFFEFE0D8, 0xFFF3E6C8}, {0xFFF6E3D0, 0xFFEAD9C2},
+            {0xFFF3E6C8, 0xFFF2DFC6}, {0xFFEAD9C2, 0xFFFFD6A4},
+            {0xFFF6E3D0, 0xFFEFE0D8}, {0xFFFFD6A4, 0xFFF3E6C8}};
+    private static final int[] COVER_HEIGHTS = {
+            150, 120, 165, 135, 155, 128, 160, 140, 150, 122,
+            158, 132, 148, 162, 126, 154, 138, 150, 164, 130};
     private final Pages page;
     private final Context context;
     private final GiftRepository repository;
@@ -44,6 +57,7 @@ final class DiscoveryPages {
     private List<ContactDetails> contacts = new ArrayList<>();
     private FeedAdapter adapter;
     private TextView emptyView;
+    private EditText searchBox;
 
     DiscoveryPages(Pages page, GiftRepository repository, Bundle state) {
         this.page = page;
@@ -65,33 +79,51 @@ final class DiscoveryPages {
         int inset = dp(context, 18);
         controls.setPadding(inset, 0, inset, 0);
         parent.addView(controls);
-        EditText search = new EditText(context);
-        search.setSingleLine(true);
-        search.setHint("搜索礼物或手作教程");
-        search.setContentDescription("搜索礼物或手作教程");
-        search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        search.setTextSize(15);
-        search.setText(query);
-        search.setMinHeight(dp(context, 48));
-        search.setBackground(round(context, SURFACE, 26));
-        search.setPadding(dp(context, 17), 0, dp(context, 17), 0);
-        font(search, false);
-        add(controls, search, 0);
-        controls.setFocusableInTouchMode(true);
-        search.requestFocus();
-        search.setOnEditorActionListener((view, action, event) -> {
+
+        // 顶部暖调横幅
+        LinearLayout hero = column(context);
+        GradientDrawable heroBg = gradient(0xFFFF8A00, 0xFFFFD6A4, 22);
+        hero.setBackground(heroBg);
+        hero.setPadding(dp(context, 18), dp(context, 18), dp(context, 18), dp(context, 16));
+        TextView heroTitle = text(context, "发现礼物灵感", 22, true);
+        heroTitle.setTextColor(Color.WHITE);
+        add(hero, heroTitle, 0);
+        TextView heroSub = text(context, "按场合和对象挑，送得用心不踩雷", 14, false);
+        heroSub.setTextColor(0xFFFFF3E0);
+        add(hero, heroSub, 6);
+        LinearLayout chips = wrapRow();
+        String[] hints = {"生日", "毕业", "入冬", "表白", "搬家"};
+        for (String hint : hints) chips.addView(hintChip(hint));
+        add(hero, chips, 12);
+        add(controls, hero, 0);
+
+        // 搜索框
+        searchBox = new EditText(context);
+        searchBox.setSingleLine(true);
+        searchBox.setHint("搜索礼物或手作教程");
+        searchBox.setContentDescription("搜索礼物或手作教程");
+        searchBox.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        searchBox.setTextSize(15);
+        searchBox.setText(query);
+        searchBox.setMinHeight(dp(context, 48));
+        searchBox.setBackground(round(context, SURFACE, 24));
+        searchBox.setPadding(dp(context, 17), 0, dp(context, 17), 0);
+        font(searchBox, false);
+        add(controls, searchBox, 12);
+        searchBox.setOnEditorActionListener((view, action, event) -> {
             if (action != EditorInfo.IME_ACTION_SEARCH) return false;
-            if (android.os.Build.VERSION.SDK_INT >= 30 && search.getWindowInsetsController() != null) {
-                search.getWindowInsetsController().hide(WindowInsets.Type.ime());
+            if (android.os.Build.VERSION.SDK_INT >= 30 && searchBox.getWindowInsetsController() != null) {
+                searchBox.getWindowInsetsController().hide(WindowInsets.Type.ime());
             } else {
                 context.getSystemService(android.view.inputmethod.InputMethodManager.class)
-                        .hideSoftInputFromWindow(search.getWindowToken(), 0);
+                        .hideSoftInputFromWindow(searchBox.getWindowToken(), 0);
             }
-            search.clearFocus();
+            searchBox.clearFocus();
             return true;
         });
+
         LinearLayout tabs = new LinearLayout(context);
-        add(controls, tabs, 10);
+        add(controls, tabs, 12);
         Button[] filters = new Button[3];
         emptyView = text(context, "没有找到相关内容，换个词试试", 16, false);
         emptyView.setGravity(Gravity.CENTER);
@@ -116,7 +148,7 @@ final class DiscoveryPages {
             });
             addChoice(tabs, filters[i], i);
         }
-        search.addTextChangedListener(new TextWatcher() {
+        searchBox.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence text, int start, int before, int count) {
                 query = text.toString();
@@ -129,6 +161,23 @@ final class DiscoveryPages {
             refresh.run();
         });
         refresh.run();
+    }
+
+    private TextView hintChip(String hint) {
+        TextView chip = new TextView(context);
+        chip.setText(hint);
+        chip.setTextSize(12);
+        chip.setPadding(dp(context, 11), dp(context, 5), dp(context, 11), dp(context, 5));
+        chip.setTextColor(Color.WHITE);
+        GradientDrawable bg = round(context, 0x33FFFFFF, 12);
+        chip.setBackground(bg);
+        chip.setClickable(true);
+        chip.setFocusable(true);
+        chip.setOnClickListener(v -> {
+            searchBox.setText(hint);
+            searchBox.setSelection(hint.length());
+        });
+        return chip;
     }
 
     private void refresh() {
@@ -167,8 +216,19 @@ final class DiscoveryPages {
             return;
         }
         // 封面
-        TextView hero = coverTile(post, 208, 24);
-        add(content, hero, 0);
+        FrameLayout heroWrap = new FrameLayout(context);
+        GradientDrawable heroBg = gradient(GRADIENTS[(post.number - 1) % GRADIENTS.length][0],
+                GRADIENTS[(post.number - 1) % GRADIENTS.length][1], 24);
+        heroWrap.setBackground(heroBg);
+        TextView hero = text(context, post.emoji, 56, true);
+        hero.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams heroP = new FrameLayout.LayoutParams(-1, dp(context, 210), Gravity.CENTER);
+        heroWrap.addView(hero, heroP);
+        TextView heroPill = pill(post.tutorial ? "手作教程" : "礼物推荐", true);
+        FrameLayout.LayoutParams pillP = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
+        pillP.setMargins(dp(context, 14), dp(context, 14), 0, 0);
+        heroWrap.addView(heroPill, pillP);
+        add(content, heroWrap, 0);
         // 类别 + 价格
         LinearLayout meta = new LinearLayout(context);
         meta.setGravity(Gravity.CENTER_VERTICAL);
@@ -260,16 +320,11 @@ final class DiscoveryPages {
         }
     }
 
-    private TextView coverTile(Post post, int height, int radius) {
-        return plainTile(post.emoji, (post.number - 1) % COVER_TINTS.length, height, radius);
-    }
-
-    private TextView plainTile(String emoji, int tintIndex, int height, int radius) {
-        TextView photo = text(context, emoji == null ? "🎁" : emoji, 40, true);
-        photo.setGravity(Gravity.CENTER);
-        photo.setBackground(round(context, COVER_TINTS[tintIndex % COVER_TINTS.length], radius));
-        photo.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(context, height)));
-        return photo;
+    private GradientDrawable gradient(int top, int bottom, int radius) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{top, bottom});
+        g.setCornerRadius(dp(context, radius));
+        return g;
     }
 
     private TextView pill(String label, boolean solid) {
@@ -305,7 +360,6 @@ final class DiscoveryPages {
     private final class FeedAdapter extends RecyclerView.Adapter<FeedHolder> {
         private List<Post> posts = new ArrayList<>();
         private Map<String, List<String>> matches = new HashMap<>();
-        private RecyclerView recycler;
 
         void show(List<Post> posts, Map<String, List<String>> matches) {
             this.posts = posts;
@@ -313,23 +367,23 @@ final class DiscoveryPages {
             notifyDataSetChanged();
         }
 
-        RecyclerView recycler() { return recycler; }
-
         @NonNull @Override public FeedHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-            FeedHolder holder = new FeedHolder();
-            recycler = (RecyclerView) parent;
-            return holder;
+            return new FeedHolder();
         }
 
         @Override public void onBindViewHolder(@NonNull FeedHolder holder, int position) {
             Post post = posts.get(position);
+            int idx = (post.number - 1) % GRADIENTS.length;
             ViewGroup.LayoutParams params = holder.photo.getLayoutParams();
             params.height = dp(context, COVER_HEIGHTS[(post.number - 1) % COVER_HEIGHTS.length]);
             holder.photo.setLayoutParams(params);
             holder.photo.setText(post.emoji);
-            holder.photo.setBackground(round(context,
-                    COVER_TINTS[(post.number - 1) % COVER_TINTS.length], 18));
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{GRADIENTS[idx][0], GRADIENTS[idx][1]});
+            g.setCornerRadius(dp(context, 18));
+            holder.photo.setBackground(g);
             holder.category.setText(post.tutorial ? "手作教程" : "礼物推荐");
+            holder.price.setText(post.priceHint);
             holder.title.setText(post.title);
             holder.caption.setText(post.details);
             List<String> liked = matches.get(post.id);
@@ -353,7 +407,7 @@ final class DiscoveryPages {
     }
 
     private final class FeedHolder extends RecyclerView.ViewHolder {
-        final TextView photo, category, title, caption, match;
+        final TextView photo, category, price, title, caption, match;
         final LinearLayout tags;
 
         FeedHolder() {
@@ -367,16 +421,27 @@ final class DiscoveryPages {
             params.setMargins(dp(context, 5), dp(context, 4), dp(context, 5), dp(context, 7));
             tile.setLayoutParams(params);
 
-            photo = plainTile("", 0, 168, 18);
-            tile.addView(photo);
-            LinearLayout body = column(context);
-            body.setPadding(dp(context, 12), dp(context, 8), dp(context, 12), dp(context, 12));
-            tile.addView(body);
+            FrameLayout cover = new FrameLayout(context);
+            photo = text(context, "", 40, true);
+            photo.setGravity(Gravity.CENTER);
+            FrameLayout.LayoutParams photoP = new FrameLayout.LayoutParams(-1, dp(context, 150));
+            cover.addView(photo, photoP);
             category = pill("", true);
-            add(body, category, 0);
+            FrameLayout.LayoutParams catP = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
+            catP.setMargins(dp(context, 12), dp(context, 12), 0, 0);
+            cover.addView(category, catP);
+            price = text(context, "", 12, false);
+            FrameLayout.LayoutParams priceP = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+            priceP.setMargins(0, 0, dp(context, 12), dp(context, 12));
+            cover.addView(price, priceP);
+            tile.addView(cover);
+
+            LinearLayout body = column(context);
+            body.setPadding(dp(context, 12), dp(context, 10), dp(context, 12), dp(context, 12));
+            tile.addView(body);
             title = text(context, "", 16, true);
             limit(title, 2);
-            add(body, title, 4);
+            add(body, title, 2);
             caption = text(context, "", 12, false);
             limit(caption, 2);
             add(body, caption, 5);
