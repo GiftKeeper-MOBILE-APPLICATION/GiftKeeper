@@ -19,6 +19,7 @@ import com.giftkeeper.R;
 import com.giftkeeper.data.GiftDatabase.*;
 import com.giftkeeper.data.GiftRepository.SaveStatus;
 import com.giftkeeper.domain.DiscoveryCatalog;
+import com.giftkeeper.domain.GiftAssistant;
 import com.giftkeeper.domain.ReminderManager;
 import com.giftkeeper.scheduling.ReminderScheduler;
 import java.time.LocalDate;
@@ -152,7 +153,7 @@ public final class Pages extends Fragment {
                 recipients(currentPost());
                 break;
             case ASSISTANT:
-                add(scrollContent(), text(requireContext(), "智能推荐助手待接入。", 16, false), 0);
+                assistant();
                 break;
             default:
                 add(scrollContent(), text(requireContext(), "请返回后重新选择入口。", 16, false), 0);
@@ -248,6 +249,160 @@ public final class Pages extends Fragment {
                                 toast("未能记入心愿，请重试");
                             }
                         })).show();
+    }
+
+    private void assistant() {
+        Context context = requireContext();
+        if (id == 0) {
+            LinearLayout intro = column(context);
+            int inset = dp(context, 20);
+            intro.setPadding(inset, 0, inset, 0);
+            add(intro, text(context, "先选一位要送礼的人，助手会结合 TA 的画像和临近的日子来推荐。", 15, false), 0);
+            page.addView(intro);
+            Rows adapter = new Rows();
+            page.addView(list(context, adapter), new LinearLayout.LayoutParams(-1, 0, 1));
+            model.app.repository.contacts().observe(getViewLifecycleOwner(), entries -> {
+                List<Row> rows = new ArrayList<>();
+                for (ContactDetails entry : entries) {
+                    Contact contact = entry.contact;
+                    rows.add(new Row(contact.name, contact.relationship,
+                            () -> host().feature(ASSISTANT, contact.contactId)));
+                }
+                if (rows.isEmpty()) rows.add(new Row("通讯录还是空的", "先去添加联系人", () -> host().tab(CONTACTS)));
+                adapter.submit(rows);
+            });
+            return;
+        }
+
+        LinearLayout content = scrollContent();
+        LinearLayout results = column(context);
+        final ContactDetails[] selected = new ContactDetails[1];
+        final int[] budget = {GiftAssistant.BUDGET_ANY};
+        final Button[][] chips = new Button[1][];
+
+        Runnable render = () -> {
+            results.removeAllViews();
+            ContactDetails data = selected[0];
+            if (data == null) return;
+            List<GiftAssistant.Match> matches = GiftAssistant.recommend(
+                    data.contact.relationship, data.contact.interests, upcomingOccasions(data.events));
+            boolean any = false;
+            for (GiftAssistant.Match match : matches) {
+                if (budget[0] != GiftAssistant.BUDGET_ANY && match.gift.budget != budget[0]) continue;
+                any = true;
+                add(results, recommendationCard(data.contact, match), 8);
+            }
+            if (!any) add(results, text(context, "这个预算档位暂时没有合适的推荐", 15, false), 8);
+        };
+
+        model.app.repository.contacts().observe(getViewLifecycleOwner(), entries -> {
+            ContactDetails data = find(entries);
+            selected[0] = data;
+            content.removeAllViews();
+            if (data == null) {
+                add(content, text(context, "找不到这位联系人", 16, false), 0);
+                return;
+            }
+            Contact contact = data.contact;
+            add(content, text(context, "为 " + contact.name + " 推荐", 21, true), 0);
+            if (!contact.relationship.isEmpty()) add(content, text(context, contact.relationship, 15, false), 4);
+            String upcoming = upcomingSummary(data.events);
+            if (!upcoming.isEmpty()) add(content, text(context, upcoming, 15, false), 3);
+            add(content, ContactProfile.card(context, data), 14);
+            add(content, budgetRow(budget, chips, render), 14);
+            add(content, results, 8);
+            render.run();
+        });
+    }
+
+    private LinearLayout budgetRow(int[] budget, Button[][] chips, Runnable render) {
+        Context context = requireContext();
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(text(context, "预算", 15, true), new LinearLayout.LayoutParams(-2, -2));
+        String[] names = {"全部", "低", "中", "高"};
+        int[] values = {GiftAssistant.BUDGET_ANY, GiftAssistant.BUDGET_LOW,
+                GiftAssistant.BUDGET_MID, GiftAssistant.BUDGET_HIGH};
+        Button[] buttons = new Button[names.length];
+        for (int i = 0; i < names.length; i++) {
+            int index = i;
+            buttons[i] = button(context, names[i], false, () -> {
+                budget[0] = values[index];
+                selectChips(buttons, index);
+                render.run();
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, -2);
+            params.setMarginStart(dp(context, 8));
+            row.addView(buttons[i], params);
+        }
+        chips[0] = buttons;
+        selectChips(buttons, budgetIndex(budget[0]));
+        return row;
+    }
+
+    private void selectChips(Button[] chips, int selected) {
+        for (int i = 0; i < chips.length; i++) {
+            chips[i].setSelected(i == selected);
+            tint(chips[i], i == selected);
+            font(chips[i], i == selected);
+        }
+    }
+
+    private int budgetIndex(int budget) {
+        switch (budget) {
+            case GiftAssistant.BUDGET_LOW: return 1;
+            case GiftAssistant.BUDGET_MID: return 2;
+            case GiftAssistant.BUDGET_HIGH: return 3;
+            default: return 0;
+        }
+    }
+
+    private String upcomingSummary(List<Event> events) {
+        LocalDate today = LocalDate.now();
+        List<String> lines = new ArrayList<>();
+        for (Event event : events) {
+            LocalDate day = ReminderManager.occurrence(event.dateValue, event.recurrence == Event.ANNUAL, today);
+            if (day == null) continue;
+            long days = ReminderManager.daysUntil(today, day);
+            if (days >= 0 && days <= 60) lines.add(event.displayTitle() + " " + ReminderManager.label(days));
+        }
+        return String.join(" · ", lines);
+    }
+
+    private Set<String> upcomingOccasions(List<Event> events) {
+        LocalDate today = LocalDate.now();
+        Set<String> occasions = new LinkedHashSet<>();
+        for (Event event : events) {
+            LocalDate day = ReminderManager.occurrence(event.dateValue, event.recurrence == Event.ANNUAL, today);
+            if (day == null) continue;
+            long days = ReminderManager.daysUntil(today, day);
+            if (days >= 0 && days <= 30) {
+                occasions.add(event.type == Event.BIRTHDAY ? "生日" : "纪念日");
+            }
+        }
+        return occasions;
+    }
+
+    private View recommendationCard(Contact contact, GiftAssistant.Match match) {
+        Context context = requireContext();
+        GiftAssistant.Gift gift = match.gift;
+        LinearLayout card = column(context);
+        surface(card, 16);
+        add(card, text(context, gift.title, 16, true), 0);
+        add(card, text(context, gift.category + " · " + GiftAssistant.budgetLabel(gift.budget), 13, false), 4);
+        add(card, text(context, gift.description, 14, false), 6);
+        TextView reason = text(context, match.reason, 13, false);
+        reason.setTextColor(INK_ORANGE);
+        add(card, reason, 6);
+        add(card, button(context, "记入心愿", false, () -> saveRecommendation(contact, gift)), 10);
+        return card;
+    }
+
+    private void saveRecommendation(Contact contact, GiftAssistant.Gift gift) {
+        model.app.repository.addGiftWish(contact.contactId, gift.title, status -> {
+            if (!isAdded() || getView() == null) return;
+            toast(status == SaveStatus.SAVED ? "已记入 " + contact.name + " 的心愿" : "未能记入心愿，请重试");
+        });
     }
 
     private void contacts() {
