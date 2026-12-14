@@ -29,7 +29,7 @@ import static com.giftkeeper.ui.Ui.*;
 public final class Pages extends Fragment {
     static final int HOME = 0, CONTACTS = 1, SETTINGS = 3, DETAIL = 4, EDIT = 5,
             DISCOVER = 9, CENTER = 10, POST = 11, CONTACT_ADD = 13, ASSISTANT = 14, RECIPIENTS = 15,
-            HISTORY = 16;
+            HISTORY = 16, ASSISTANT_RECIPIENTS = 17;
 
     private int route;
     private long id;
@@ -40,6 +40,7 @@ public final class Pages extends Fragment {
     private ContactEditor editor;
     private CalendarHome calendar;
     private DiscoveryPages discovery;
+    private GiftAssistantPage assistant;
     private ImageButton discoveryFilter;
     private ProfilePage profile;
     private Bundle previousView;
@@ -108,6 +109,10 @@ public final class Pages extends Fragment {
                     () -> discovery.showFilters());
             toolbar.addView(discoveryFilter);
         }
+        if (route == ASSISTANT && id == 0) {
+            toolbar.addView(iconButton(context, R.drawable.ic_recipient, "按联系人推荐", LINEN,
+                    () -> host().feature(ASSISTANT_RECIPIENTS, 0)));
+        }
         add(page, toolbar, 4);
         return page;
     }
@@ -122,7 +127,8 @@ public final class Pages extends Fragment {
             case DISCOVER -> "发现";
             case POST -> "";
             case CONTACT_ADD -> "新增联系人";
-            case ASSISTANT -> "礼物智能推荐助手";
+            case ASSISTANT -> id == 0 ? "送礼助手" : "礼物智能推荐助手";
+            case ASSISTANT_RECIPIENTS -> "选择收礼人";
             case RECIPIENTS -> "选择收礼人";
             case HISTORY -> "往来历史";
             default -> "页面已更新";
@@ -178,7 +184,17 @@ public final class Pages extends Fragment {
                 recipients(currentPost());
                 break;
             case ASSISTANT:
-                add(scrollContent(), text(requireContext(), "智能推荐助手待接入。", 16, false), 0);
+                if (id == 0) {
+                    new GiftQuestionPage(this, page,
+                            new ViewModelProvider(this).get(GiftQuestionViewModel.class));
+                } else {
+                    assistant = new GiftAssistantPage(this, model.app.repository, uiState);
+                    assistant.showRecommendations(scrollContent(), id);
+                }
+                break;
+            case ASSISTANT_RECIPIENTS:
+                assistant = new GiftAssistantPage(this, model.app.repository, uiState);
+                assistant.showRecipients(page);
                 break;
             default:
                 add(scrollContent(), text(requireContext(), "请返回后重新选择入口。", 16, false), 0);
@@ -204,6 +220,7 @@ public final class Pages extends Fragment {
         editor = null;
         calendar = null;
         discovery = null;
+        assistant = null;
         discoveryFilter = null;
         profile = null;
         updateStatus = null;
@@ -216,6 +233,7 @@ public final class Pages extends Fragment {
         if (editor != null) editor.saveState(state);
         if (calendar != null) calendar.save(state);
         if (discovery != null) discovery.save(state);
+        if (assistant != null) assistant.save(state);
         if (profile != null) profile.save(state);
     }
 
@@ -484,6 +502,7 @@ public final class Pages extends Fragment {
         add(content, system, 12);
         Button days = button(context, "", true, this::chooseDays);
         add(content, days, 24);
+        DeepSeekSettings.addTo(content);
         updateStatus = () -> {
             boolean on = app.settings.snapshot().notifications;
             boolean blocked = app.reminders.needsPermission() || !app.reminders.appNotificationsAllowed();

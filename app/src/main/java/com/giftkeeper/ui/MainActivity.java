@@ -153,7 +153,7 @@ public final class MainActivity extends FragmentActivity {
     }
 
     private void addAssistantEntry() {
-        ImageButton quick = Ui.iconButton(this, R.drawable.ic_help, "礼物智能推荐助手", Ui.ACCENT,
+        ImageButton quick = Ui.iconButton(this, R.drawable.ic_help, "送礼助手", Ui.ACCENT,
                 () -> feature(Pages.ASSISTANT, 0));
         LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) quick.getLayoutParams();
         params.setMarginStart(Ui.dp(this, 4));

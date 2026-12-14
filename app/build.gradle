@@ -2,6 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
+def questionUrl = providers.gradleProperty('giftQuestionUrl').orElse('')
+
 android {
     namespace 'com.giftkeeper'
     compileSdk 36
@@ -10,8 +12,13 @@ android {
         applicationId 'com.giftkeeper'
         minSdk 26
         targetSdk 36
-        versionCode 6
-        versionName '1.0.0'
+        versionCode 8
+        versionName '1.2.0'
+        buildConfigField 'String', 'GIFT_QUESTION_URL', groovy.json.JsonOutput.toJson(questionUrl.get().trim())
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     compileOptions {

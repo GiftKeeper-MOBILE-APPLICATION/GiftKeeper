@@ -1,13 +1,52 @@
+# Android Studio 和 Gradle
 .gradle/
 .idea/
 .kotlin/
 **/build/
+.externalNativeBuild/
+.cxx/
+captures/
 local.properties
 /gradle/gradle-daemon-jvm.properties
 *.iml
+
+# 安装包、签名和本机配置
 *.apk
 *.aab
+*.apks
+*.idsig
 *.jks
 *.keystore
+*.p12
+*.pem
+*.pfx
+*.key
+key.properties
+keystore.properties
+secrets.properties
+.env
+.env.*
+!.env.example
+
+# 本地数据库和模拟器导出数据
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.ab
+
+# Python 测试及虚拟环境
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# 临时文件
+*.log
+*.hprof
 .DS_Store
 Thumbs.db
