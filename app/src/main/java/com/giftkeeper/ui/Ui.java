@@ -29,6 +29,8 @@ final class Ui {
     static final int ACCENT = 0xFFFF8A00;
     static final int INK_ORANGE = 0xFF9A420D;
     static final int YELLOW = 0xFFFFD6A4;
+    static final int CARD_RADIUS = 12;
+    static final int ICON_BUTTON_SIZE = 48;
     private static Typeface typeface;
 
     private Ui() {}
@@ -92,7 +94,8 @@ final class Ui {
         ImageButton button = new ImageButton(context);
         prepareControl(button);
         button.setBackground(ripple(context, background, 16));
-        button.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 48), dp(context, 48)));
+        int size = dp(context, ICON_BUTTON_SIZE);
+        button.setLayoutParams(new LinearLayout.LayoutParams(size, size));
         button.setPadding(0, 0, 0, 0);
         button.setScaleType(ImageView.ScaleType.CENTER);
         button.setImageResource(icon);
@@ -133,7 +136,7 @@ final class Ui {
     }
 
     static void surface(LinearLayout layout, int padding) {
-        layout.setBackground(round(layout.getContext(), SURFACE, 22));
+        layout.setBackground(round(layout.getContext(), SURFACE, CARD_RADIUS));
         int space = dp(layout.getContext(), padding);
         layout.setPadding(space, space, space, space);
     }
@@ -173,11 +176,19 @@ final class Ui {
 
     static final class Rows extends RecyclerView.Adapter<Rows.Holder> {
         private final boolean divided;
+        private final int titleSize;
+        private final int bodySize;
         private List<Row> items = Collections.emptyList();
 
         Rows() { this(false); }
 
-        Rows(boolean divided) { this.divided = divided; }
+        Rows(boolean divided) { this(divided, 18, 15); }
+
+        Rows(boolean divided, int titleSize, int bodySize) {
+            this.divided = divided;
+            this.titleSize = titleSize;
+            this.bodySize = bodySize;
+        }
 
         void submit(List<Row> items) {
             this.items = items;
@@ -185,12 +196,13 @@ final class Ui {
         }
 
         @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(parent.getContext(), divided);
+            return new Holder(parent.getContext(), divided, titleSize, bodySize);
         }
 
         @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
             Row row = items.get(position);
             holder.title.setText(row.title);
+            holder.title.setVisibility(row.title.isEmpty() ? View.GONE : View.VISIBLE);
             holder.body.setText(row.body);
             holder.body.setVisibility(row.body.isEmpty() ? View.GONE : View.VISIBLE);
             holder.card.setOnClickListener(row.action == null ? null : view -> row.action.run());
@@ -204,10 +216,10 @@ final class Ui {
             final LinearLayout card;
             final TextView title, body;
 
-            Holder(Context context, boolean divided) {
+            Holder(Context context, boolean divided, int titleSize, int bodySize) {
                 super(column(context));
                 card = (LinearLayout) itemView;
-                int radius = divided ? 0 : 18;
+                int radius = divided ? 0 : CARD_RADIUS;
                 card.setBackground(ripple(context, SURFACE, radius));
                 RecyclerView.LayoutParams params = new RecyclerView.LayoutParams(-1, -2);
                 if (!divided) params.bottomMargin = dp(context, 10);
@@ -215,8 +227,8 @@ final class Ui {
                 int pad = dp(context, 16);
                 card.setPadding(pad, pad, pad, pad);
                 card.setMinimumHeight(dp(context, 48));
-                title = text(context, "", 18, true);
-                body = text(context, "", 15, false);
+                title = text(context, "", titleSize, true);
+                body = text(context, "", bodySize, false);
                 limit(title, 2);
                 limit(body, 3);
                 add(card, title, 0);

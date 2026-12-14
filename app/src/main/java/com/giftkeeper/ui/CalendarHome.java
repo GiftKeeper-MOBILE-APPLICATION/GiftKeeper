@@ -209,7 +209,7 @@ final class CalendarHome {
         TextView detail = text(context, note, 14, false);
         limit(detail, 2);
         add(card, detail, 4);
-        card.setForeground(ripple(context, Color.TRANSPARENT, 22));
+        card.setForeground(ripple(context, Color.TRANSPARENT, CARD_RADIUS));
         card.setFocusable(true);
         card.setOnClickListener(view -> page.host().detail(entry.contact.contactId, entry.wish != null));
         add(content, card, 8);

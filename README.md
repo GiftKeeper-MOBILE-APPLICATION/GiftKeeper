@@ -1,6 +1,6 @@
 # GiftKeeper
 
-本地优先的 Android 礼物与纪念日备忘应用。支持联系人画像、每年或一次性纪念日、本地提醒、发现页占位内容和心愿单。
+本地优先的 Android 礼物与纪念日备忘应用。支持联系人画像、系统通讯录导入、每年或一次性纪念日、本地提醒、礼物与手作灵感推荐，以及个人中心和心愿单。
 
 ## 构建与运行
 
@@ -26,7 +26,12 @@ sh ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 - `app/src/main/java/com/giftkeeper/data`：Room 数据库、版本迁移与本地设置
 - `app/src/main/java/com/giftkeeper/domain`：日期、星座与发现内容
 - `app/src/main/java/com/giftkeeper/scheduling`：WorkManager 本地提醒
-- `app/src/test`：日期、星座与发现搜索单元测试
+- `app/src/test`：日期提醒、星座、联系人导入与发现页单元测试
+
+## 测试与设计资料
+
+- [个人中心与联系人导入的阶段验收记录](docs/Personal%20Center%20Optimization%20and%20Contact%20Import%20Testing/README.md)
+- [发现页商品图片生成提示词](docs/发现页商品图片生成提示词.md)
 
 应用默认使用 Android 系统中文无衬线字体。如持有等线的应用分发授权，可将字体文件放入 `app/src/main/assets/fonts/dengxian.ttf`。
 

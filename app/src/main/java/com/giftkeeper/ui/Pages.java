@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -27,7 +28,8 @@ import static com.giftkeeper.ui.Ui.*;
 
 public final class Pages extends Fragment {
     static final int HOME = 0, CONTACTS = 1, SETTINGS = 3, DETAIL = 4, EDIT = 5,
-            DISCOVER = 9, CENTER = 10, POST = 11, CONTACT_ADD = 13, ASSISTANT = 14, RECIPIENTS = 15;
+            DISCOVER = 9, CENTER = 10, POST = 11, CONTACT_ADD = 13, ASSISTANT = 14, RECIPIENTS = 15,
+            HISTORY = 16;
 
     private int route;
     private long id;
@@ -38,6 +40,7 @@ public final class Pages extends Fragment {
     private ContactEditor editor;
     private CalendarHome calendar;
     private DiscoveryPages discovery;
+    private ImageButton discoveryFilter;
     private ProfilePage profile;
     private Bundle previousView;
     private Runnable updateStatus;
@@ -45,6 +48,15 @@ public final class Pages extends Fragment {
             new ActivityResultContracts.RequestPermission(), granted -> {
                 if (updateStatus != null) updateStatus.run();
                 if (model != null) model.app.reminders.requestRefresh();
+            });
+    private final ActivityResultLauncher<String> contactPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (getView() == null) return;
+                if (granted) {
+                    SystemContactImport.open(this, model.app.repository);
+                } else {
+                    toast("未授权读取通讯录，无法导入联系人");
+                }
             });
 
     static Pages page(int route, long contactId, boolean showWishes) {
@@ -74,6 +86,10 @@ public final class Pages extends Fragment {
         toolbar.setPadding(dp(context, 20), dp(context, 7), dp(context, 20), dp(context, 12));
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
         boolean nested = route != HOME && route != CONTACTS && route != DISCOVER;
+        if (!nested) {
+            toolbar.setMinimumHeight(toolbar.getPaddingTop() + dp(context, ICON_BUTTON_SIZE)
+                    + toolbar.getPaddingBottom());
+        }
         if (nested) {
             toolbar.addView(iconButton(context, R.drawable.ic_back, "返回", LINEN, () -> host().back()));
         }
@@ -87,13 +103,18 @@ public final class Pages extends Fragment {
             toolbar.addView(iconButton(context, R.drawable.ic_add, "新增联系人", ACCENT,
                     () -> host().feature(CONTACT_ADD, 0)));
         }
+        if (route == DISCOVER) {
+            discoveryFilter = iconButton(context, R.drawable.ic_filter, "筛选", LINEN,
+                    () -> discovery.showFilters());
+            toolbar.addView(discoveryFilter);
+        }
         add(page, toolbar, 4);
         return page;
     }
 
     private String pageTitle() {
         return switch (route) {
-            case HOME -> "重要日历";
+            case HOME -> "心愿日历";
             case CONTACTS -> "通讯录";
             case SETTINGS -> "设置";
             case DETAIL -> "联系人详情";
@@ -102,7 +123,8 @@ public final class Pages extends Fragment {
             case POST -> "";
             case CONTACT_ADD -> "新增联系人";
             case ASSISTANT -> "礼物智能推荐助手";
-            case RECIPIENTS -> "选择联系人";
+            case RECIPIENTS -> "选择收礼人";
+            case HISTORY -> "往来历史";
             default -> "页面已更新";
         };
     }
@@ -139,10 +161,14 @@ public final class Pages extends Fragment {
                 break;
             case DISCOVER:
                 discovery = new DiscoveryPages(this, model.app.repository, uiState);
-                discovery.feed(page);
+                discovery.feed(page, discoveryFilter);
                 break;
             case CENTER:
-                profile = new ProfilePage(this, model.app.repository, model.app.settings.profileId(), page, uiState);
+                profile = new ProfilePage(this, model.app.repository,
+                        model.app.settings.profileId(), page, uiState);
+                break;
+            case HISTORY:
+                add(scrollContent(), text(requireContext(), "暂无往来记录", 16, false), 0);
                 break;
             case POST:
                 discovery = new DiscoveryPages(this, model.app.repository, uiState);
@@ -173,10 +199,12 @@ public final class Pages extends Fragment {
     @Override public void onDestroyView() {
         previousView = new Bundle();
         saveViewState(previousView);
+        if (discovery != null) discovery.close();
         page = null;
         editor = null;
         calendar = null;
         discovery = null;
+        discoveryFilter = null;
         profile = null;
         updateStatus = null;
         super.onDestroyView();
@@ -195,13 +223,16 @@ public final class Pages extends Fragment {
         Context context = requireContext();
         LinearLayout content = scrollContent();
         add(content, button(context, "创建联系人", true, () -> host().edit(0)), 0);
-        add(content, button(context, "导入联系人", false, this::showImportHook), 10);
+        add(content, button(context, "导入联系人", false, this::importContacts), 10);
     }
 
-    private void showImportHook() {
-        new AlertDialog.Builder(requireContext()).setTitle("导入联系人")
-                .setMessage("外部联系人导入待接入。")
-                .setPositiveButton("关闭", null).show();
+    private void importContacts() {
+        if (requireContext().checkSelfPermission(Manifest.permission.READ_CONTACTS)
+                == PackageManager.PERMISSION_GRANTED) {
+            SystemContactImport.open(this, model.app.repository);
+        } else {
+            contactPermission.launch(Manifest.permission.READ_CONTACTS);
+        }
     }
 
     private DiscoveryCatalog.Post currentPost() {
@@ -211,14 +242,14 @@ public final class Pages extends Fragment {
     private void recipients(DiscoveryCatalog.Post post) {
         Context context = requireContext();
         if (post == null) {
-            add(scrollContent(), text(context, "找不到这件礼物", 16, false), 0);
+            add(scrollContent(), text(context, "未找到这条推荐", 16, false), 0);
             return;
         }
         LinearLayout intro = column(context);
         int inset = dp(context, 20);
         intro.setPadding(inset, 0, inset, 0);
         add(intro, text(context, post.title, 20, true), 0);
-        add(intro, text(context, "选择联系人后，可将礼物记入对方的心愿。", 14, false), 4);
+        add(intro, text(context, "选择联系人，将这份礼物加入对方的心愿单。", 14, false), 4);
         page.addView(intro);
         Rows adapter = new Rows();
         page.addView(list(context, adapter), new LinearLayout.LayoutParams(-1, 0, 1));
@@ -228,24 +259,24 @@ public final class Pages extends Fragment {
                 Contact contact = entry.contact;
                 rows.add(new Row(contact.name, contact.relationship, () -> confirmRecipient(contact, post)));
             }
-            if (rows.isEmpty()) rows.add(new Row("通讯录还是空的", "前往通讯录",
+            if (rows.isEmpty()) rows.add(new Row("暂无联系人", "前往通讯录",
                     () -> host().tab(CONTACTS)));
             adapter.submit(rows);
         });
     }
 
     private void confirmRecipient(Contact contact, DiscoveryCatalog.Post post) {
-        new AlertDialog.Builder(requireContext()).setTitle("记入 " + contact.name + " 的心愿")
+        new AlertDialog.Builder(requireContext()).setTitle("加入 " + contact.name + " 的心愿单")
                 .setMessage(post.title)
                 .setNegativeButton("取消", null)
-                .setPositiveButton("记入心愿", (dialog, which) ->
+                .setPositiveButton("加入心愿单", (dialog, which) ->
                         model.app.repository.addGiftWish(contact.contactId, post.title, status -> {
                             if (!isAdded() || getView() == null) return;
                             if (status == SaveStatus.SAVED) {
-                                toast("已记入联系人的心愿");
+                                toast("已加入联系人的心愿单");
                                 host().detail(contact.contactId, true);
                             } else {
-                                toast("未能记入心愿，请重试");
+                                toast("心愿单更新失败");
                             }
                         })).show();
     }
@@ -347,7 +378,7 @@ public final class Pages extends Fragment {
         Context context = requireContext();
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(round(context, SURFACE, 16));
+        row.setBackground(round(context, SURFACE, CARD_RADIUS));
         row.setPadding(dp(context, 8), dp(context, 5), dp(context, 8), dp(context, 5));
         LinearLayout details = column(context);
         details.setPadding(dp(context, 7), dp(context, 7), dp(context, 7), dp(context, 7));
@@ -459,7 +490,7 @@ public final class Pages extends Fragment {
             boolean channelOff = !app.reminders.channelAllowed();
             status.setText(!on ? "已关闭" : blocked ? "系统通知未授权" : channelOff ? "系统提醒渠道已关闭" : "已开启");
             system.setVisibility(on && (blocked || channelOff) ? View.VISIBLE : View.GONE);
-            days.setText("提前 " + app.settings.snapshot().leadDays + " 天提醒");
+            days.setText(getString(R.string.reminder_lead_days, app.settings.snapshot().leadDays));
         };
         enabled.setOnCheckedChangeListener((button, checked) -> {
             app.settings.setNotifications(checked);

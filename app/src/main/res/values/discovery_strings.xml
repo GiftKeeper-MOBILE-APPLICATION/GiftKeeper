@@ -1,0 +1,7 @@
+<resources>
+    <string name="discovery_minimum_price">¥%1$d</string>
+    <string name="discovery_price_range">%1$s ¥%2$d–¥%3$d</string>
+    <string name="discovery_occasions">适用场合  %1$s</string>
+    <string name="discovery_filter_active">筛选，已设置条件</string>
+    <string name="discovery_share_tags">标签：%1$s</string>
+</resources>

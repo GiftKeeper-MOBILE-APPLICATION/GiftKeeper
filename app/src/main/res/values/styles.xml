@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">GiftKeeper</string>
     <style name="Theme.GiftKeeper" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowBackground">#F6E4C8</item>

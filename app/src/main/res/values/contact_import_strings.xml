@@ -1,0 +1,5 @@
+<resources>
+    <string name="contact_import_summary">找到 %1$d 位联系人；可导入 %2$d 位，已存在 %3$d 位。</string>
+    <string name="contact_import_progress">正在导入 %1$d / %2$d：%3$s</string>
+    <string name="contact_import_selected">导入 %1$d 位</string>
+</resources>

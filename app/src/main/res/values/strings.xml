@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">GiftKeeper</string>
+    <string name="reminder_lead_days">提前 %1$d 天提醒</string>
+</resources>

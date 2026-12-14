@@ -76,7 +76,7 @@ public final class MainActivity extends FragmentActivity {
         setContentView(root);
         WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightNavigationBars(true);
         FragmentManager manager = getSupportFragmentManager();
-        manager.addOnBackStackChangedListener(this::updateNavigation);
+        manager.addOnBackStackChangedListener(() -> navigation.post(this::updateNavigation));
         if (state == null) {
             tab(Pages.HOME);
             pendingContact = contactFrom(getIntent());
